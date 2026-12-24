@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <!-- Matthew Wagerfield Parallax.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/parallax/3.1.0/parallax.min.js"></script>
+  <!-- Tone.js for synthesized Christmas music box audio (no external MP3 needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
   <style>
     :root {
@@ -155,9 +157,53 @@
         transform: translate(var(--snow-drift, 18px), 540px);
       }
     }
+
+    /* Subtle floating audio toggle button */
+    #audio-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(105, 23, 30, 0.55);
+      backdrop-filter: blur(8px);
+      color: #fdf6ef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    #audio-toggle:hover {
+      background: rgba(105, 23, 30, 0.8);
+      transform: scale(1.06);
+    }
+    #audio-toggle:active {
+      transform: scale(0.95);
+    }
   </style>
 </head>
 <body>
+  <!-- Audio Mute / Unmute Button -->
+  <button id="audio-toggle" type="button" aria-label="Toggle Christmas music" title="Toggle Christmas music">
+    <!-- Muted icon (default until first interaction) -->
+    <svg id="icon-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <!-- Playing icon -->
+    <svg id="icon-playing" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+  </button>
+
   <div id="stage">
     <!-- Parallax.js Scene Container -->
     <ul id="scene"
@@ -517,6 +563,94 @@
         window.addEventListener('click', enableMotion);
       }
     });
+
+    // Synthesized Christmas Music Box Audio using Tone.js
+    (function setupChristmasAudio() {
+      const btn = document.getElementById('audio-toggle');
+      const iconMuted = document.getElementById('icon-muted');
+      const iconPlaying = document.getElementById('icon-playing');
+      let isPlaying = false;
+      let isInitialized = false;
+      let musicLoop = null;
+
+      function updateIcons() {
+        iconMuted.classList.toggle('hidden', isPlaying);
+        iconPlaying.classList.toggle('hidden', !isPlaying);
+      }
+
+      function initAudio() {
+        if (isInitialized) return;
+        isInitialized = true;
+
+        // Warm, festive music box / celesta sound
+        const reverb = new Tone.Reverb({ decay: 2.8, wet: 0.35 }).toDestination();
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: {
+            attack: 0.015,
+            decay: 0.35,
+            sustain: 0.08,
+            release: 1.2
+          }
+        }).connect(reverb);
+        synth.volume.value = -10;
+
+        // "We Wish You a Merry Christmas" melody [note, duration, time]
+        const melody = [
+          ['D4', '4n', '0:0:0'], ['G4', '4n', '0:1:0'], ['G4', '8n', '0:2:0'], ['A4', '8n', '0:2:2'], ['G4', '8n', '0:3:0'], ['F#4', '8n', '0:3:2'],
+          ['E4', '4n', '1:0:0'], ['E4', '4n', '1:1:0'], ['E4', '4n', '1:2:0'], ['A4', '4n', '1:3:0'],
+          ['A4', '8n', '2:0:0'], ['B4', '8n', '2:0:2'], ['A4', '8n', '2:1:0'], ['G4', '8n', '2:1:2'], ['F#4', '4n', '2:2:0'], ['D4', '4n', '2:3:0'],
+          ['D4', '4n', '3:0:0'], ['B4', '4n', '3:1:0'], ['B4', '8n', '3:2:0'], ['C5', '8n', '3:2:2'], ['B4', '8n', '3:3:0'], ['A4', '8n', '3:3:2'],
+          ['G4', '4n', '4:0:0'], ['E4', '4n', '4:1:0'], ['D4', '8n', '4:2:0'], ['D4', '8n', '4:2:2'], ['E4', '4n', '4:3:0'],
+          ['A4', '4n', '5:0:0'], ['F#4', '4n', '5:1:0'], ['G4', '2n', '5:2:0']
+        ];
+
+        // Schedule gently looping melody
+        Tone.Transport.bpm.value = 112;
+        Tone.Transport.loop = true;
+        Tone.Transport.loopEnd = '6:2:0';
+
+        musicLoop = new Tone.Part((time, note) => {
+          synth.triggerAttackRelease(note.pitch, note.dur, time);
+        }, melody.map(([pitch, dur, time]) => ({ pitch, dur, time }))).start(0);
+      }
+
+      async function startAudio() {
+        try {
+          await Tone.start();
+          initAudio();
+          Tone.Transport.start();
+          isPlaying = true;
+          updateIcons();
+        } catch (err) {
+          console.warn('Audio playback prevented:', err);
+        }
+      }
+
+      function stopAudio() {
+        Tone.Transport.pause();
+        isPlaying = false;
+        updateIcons();
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isPlaying) {
+          stopAudio();
+        } else {
+          startAudio();
+        }
+      });
+
+      // Automatically start music on the user's first tap/click anywhere on the scene
+      const autoStartOnce = () => {
+        if (!isPlaying) startAudio();
+        window.removeEventListener('click', autoStartOnce);
+        window.removeEventListener('touchstart', autoStartOnce);
+      };
+      window.addEventListener('click', autoStartOnce);
+      window.addEventListener('touchstart', autoStartOnce, { passive: true });
+    })();
   </script>
 </body>
 </html>
