@@ -69,19 +69,26 @@
       overflow: visible;
     }
 
-    .layer {
+    /* Anchor bottom landscape layers to the visible bottom edge on mobile & desktop */
+    .layer svg.bottom-layer {
       position: absolute;
-      inset: 0;
+      left: 0;
+      right: 0;
+      bottom: 8.33%; /* offsets #scene's -10% bottom bleed so ground sits flush with viewport */
       width: 100%;
-      height: 100%;
-      pointer-events: none;
+      height: auto;
+      min-height: 45%;
     }
 
-    /* SVG layers scale smoothly to fill stage */
-    .layer svg {
+    /* Anchor top hanging bauble layers to the visible top edge on mobile & desktop */
+    .layer svg.top-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 8.33%; /* offsets #scene's -10% top bleed so baubles hang cleanly inside viewport */
       width: 100%;
-      height: 100%;
-      display: block;
+      height: auto;
+      min-height: 40%;
     }
 
     /* Paper-cut drop shadows */
@@ -175,7 +182,7 @@
 
       <!-- LAYER 2: Small Far Hanging Baubles (depth 0.18) -->
       <li class="layer" data-depth="0.18">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
+        <svg class="top-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
           <g class="bauble-sway" style="--sway-dur: 5.2s; --sway-delay: -0.5s; transform-origin: 120px -220px;">
             <line x1="120" y1="-220" x2="120" y2="115" stroke="rgba(255,230,230,0.45)" stroke-width="1" />
             <circle cx="120" cy="126" r="12" fill="url(#baubleGrad)" />
@@ -244,7 +251,7 @@
 
       <!-- LAYER 4: Far Dark-Green Dotted Hills (depth 0.34) -->
       <li class="layer paper-shadow-sm" data-depth="0.34">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <path d="M-360,640 L-360,210 C-210,160 -70,190 25,245 C90,105 265,75 335,195 C415,175 490,235 510,335 C565,285 650,295 690,395 C750,315 845,320 885,365 C930,275 1015,270 1055,280 C1085,155 1235,125 1300,205 C1365,165 1430,175 1480,195 C1540,75 1700,60 1800,150 L1800,640 Z"
                 fill="#1d4d2c" />
           <!-- Inner dashed stitching outline -->
@@ -255,7 +262,7 @@
 
       <!-- LAYER 5: Distant Silhouette Pine Trees (depth 0.42) -->
       <li class="layer" data-depth="0.42">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <g fill="#215532">
             <polygon points="95,170 68,260 122,260" />
             <polygon points="315,195 288,285 342,285" />
@@ -268,7 +275,7 @@
 
       <!-- LAYER 6: Mid-ground Bright Green Hills (depth 0.52) -->
       <li class="layer paper-shadow-md" data-depth="0.52">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <path d="M-360,640 L-360,185 C-220,115 -60,120 20,235 C85,175 180,175 245,260 C315,245 380,295 410,365 C465,305 550,305 595,385 C645,340 715,345 760,425 C825,355 910,365 955,345 C1015,255 1135,240 1195,320 C1245,195 1415,165 1485,260 C1580,195 1700,205 1800,275 L1800,640 Z"
                 fill="#3d8750" />
         </svg>
@@ -276,7 +283,7 @@
 
       <!-- LAYER 7: Medium Hanging Baubles (depth 0.60) -->
       <li class="layer" data-depth="0.60">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
+        <svg class="top-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
           <g class="bauble-sway" style="--sway-dur: 4.3s; --sway-delay: -1.4s; transform-origin: 162px -220px;">
             <line x1="162" y1="-220" x2="162" y2="128" stroke="rgba(255,230,230,0.58)" stroke-width="1.2" />
             <rect x="157" y="124" width="10" height="7" rx="1.5" fill="#d9c6c6" />
@@ -294,7 +301,7 @@
 
       <!-- LAYER 8: Foreground Geometric Triangle-Patterned Hills (depth 0.68) -->
       <li class="layer paper-shadow-lg" data-depth="0.68">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <defs>
             <!-- Repeating Geometric Christmas Triangle Pattern -->
             <pattern id="geoPattern" width="84" height="84" patternUnits="userSpaceOnUse">
@@ -322,7 +329,7 @@
 
       <!-- LAYER 9: Closest Foreground Pine Trees (depth 0.80) -->
       <li class="layer paper-shadow-lg" data-depth="0.80">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <!-- Left large foreground pine tree -->
           <g transform="translate(145, 250)">
             <polygon points="0,0 -34,90 34,90" fill="#2c633b" />
@@ -352,7 +359,7 @@
 
       <!-- LAYER 9.5: Detailed Circled Santa Claus & Snowmen Characters (depth 0.86) -->
       <li class="layer paper-shadow-lg" data-depth="0.86">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
+        <svg class="bottom-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax meet">
           <!-- 1. Tilted Waving Santa (Far Left) -->
           <g transform="translate(82, 345) rotate(22) scale(0.82)">
             <path d="M-28,28 L-52,-22" stroke="#d91e26" stroke-width="18" stroke-linecap="round" />
@@ -514,7 +521,7 @@
 
       <!-- LAYER 10: Closest Large Hero Hanging Baubles (depth 0.92) -->
       <li class="layer" data-depth="0.92">
-        <svg viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
+        <svg class="top-layer" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMin meet">
           <!-- Hero Left Bauble (string extends well above viewport) -->
           <g class="bauble-sway" style="--sway-dur: 3.6s; --sway-delay: -0.8s; transform-origin: 432px -220px;">
             <line x1="432" y1="-220" x2="432" y2="178" stroke="rgba(255,230,230,0.68)" stroke-width="1.5" />
