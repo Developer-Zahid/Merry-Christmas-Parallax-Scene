@@ -39,6 +39,7 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: radial-gradient(ellipse at 50% 35%, #9d2932 0%, #862028 55%, #69171e 100%);
     }
@@ -79,75 +80,80 @@
       height: auto;
       min-height: 45%;
     }
+    @media (max-width: 768px) {
+      .layer svg.bottom-layer {
+        bottom: 10%;
+      }
+    }
 
-    /* Anchor top hanging bauble layers to the visible top edge on mobile & desktop */
+    /* Anchor top hanging bauble layers to the visible top edge */
     .layer svg.top-layer {
       position: absolute;
       left: 0;
       right: 0;
-      top: 8.33%; /* offsets #scene's -10% top bleed so baubles hang cleanly inside viewport */
+      top: 8.33%; /* offsets #scene's -10% top bleed */
       width: 100%;
       height: auto;
-      min-height: 40%;
+      min-height: 45%;
+    }
+    @media (max-width: 768px) {
+      .layer svg.top-layer {
+        top: 10%;
+      }
     }
 
-    /* Paper-cut drop shadows */
-    .paper-shadow-sm {
-      filter: drop-shadow(0px -4px 8px rgba(0, 0, 0, 0.25));
-    }
-    .paper-shadow-md {
-      filter: drop-shadow(0px -8px 16px rgba(0, 0, 0, 0.35));
-    }
-    .paper-shadow-lg {
-      filter: drop-shadow(0px -10px 22px rgba(0, 0, 0, 0.42));
-    }
-
-    /* Hanging Bauble gentle sway animation */
-    @keyframes sway {
-      0%, 100% { transform: rotate(-2.5deg); }
-      50% { transform: rotate(2.5deg); }
-    }
-    .bauble-sway {
-      transform-origin: top center;
-      animation: sway var(--sway-dur, 4.5s) ease-in-out infinite;
-      animation-delay: var(--sway-delay, 0s);
-    }
-
-    /* Typography styling matching the attached artwork */
+    /* Title centering & responsive sizing */
     .title-wrap {
       position: absolute;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-bottom: 12vh;
-      text-align: center;
-      color: #fdf6ef;
+      padding-bottom: 10%;
+      pointer-events: none;
     }
+
     .title-svg {
       width: clamp(200px, 55vw, 500px) !important;
-      max-width: 60vw !important;
-      height: auto !important;
-      overflow: visible;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+      height: auto;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Paper-cut depth shadows */
+    .paper-shadow-sm {
+      filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.25));
+    }
+    .paper-shadow-md {
+      filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.3));
+    }
+    .paper-shadow-lg {
+      filter: drop-shadow(0 -7px 14px rgba(0, 0, 0, 0.38));
+    }
+
+    /* Bauble swaying animation */
+    .bauble-sway {
+      animation: baubleSway var(--sway-dur, 4.5s) ease-in-out infinite alternate;
+      animation-delay: var(--sway-delay, 0s);
+    }
+
+    @keyframes baubleSway {
+      0% { transform: rotate(-2.5deg); }
+      100% { transform: rotate(2.5deg); }
     }
 
     /* Falling snow animation */
-    @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -120px, 0);
-      }
-      50% {
-        transform: translate3d(var(--snow-drift, 18px), 260px, 0);
-      }
-      100% {
-        transform: translate3d(0, 620px, 0);
-      }
-    }
     .snowflake {
       animation: snowFall var(--snow-dur, 10s) linear infinite;
       animation-delay: var(--snow-delay, 0s);
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translate(0, -40px);
+      }
+      100% {
+        transform: translate(var(--snow-drift, 18px), 540px);
+      }
     }
   </style>
 </head>
@@ -576,17 +582,18 @@
 
     // Initialize Matthew Wagerfield's Parallax.js with Invert always ON
     const scene = document.getElementById('scene');
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(max-width: 768px)').matches;
     window.addEventListener('load', () => {
       const parallaxInstance = new Parallax(scene, {
         relativeInput: true,
         hoverOnly: false,
         invertX: true,
         invertY: true,
-        limitY: 0,
+        limitY: isMobile ? 0 : false,
         frictionX: 0.08,
         frictionY: 0.08,
         scalarX: 14,
-        scalarY: 0
+        scalarY: isMobile ? 0 : 14
       });
 
       // Enable gyroscope/motion permission on iOS 13+ Safari on first tap
